@@ -137,19 +137,22 @@ class TaskServiceTest {
     class Vencidas {
 
         @Test
-        void vencidas_devuelveSoloVencidasOrdenadasPorFecha() throws TaskValidationException {
-            Task masAntigua = tareaConFecha(1L, "Más antigua", TaskStatus.IN_PROGRESS,
-                    LocalDate.now().minusDays(5));
-            Task masReciente = tareaConFecha(2L, "Más reciente", TaskStatus.TODO,
+        void vencidas_filtraYOrdenaPorFechaAscendente() throws TaskValidationException {
+            Task vencidaHace1Dia = tareaConFecha(1L, "Vencida hace 1 día", TaskStatus.TODO,
                     LocalDate.now().minusDays(1));
+            Task futura = tareaConFecha(2L, "Futura", TaskStatus.TODO,
+                    LocalDate.now().plusDays(3));
             Task terminada = tareaConFecha(3L, "Terminada", TaskStatus.DONE,
-                    LocalDate.now().minusDays(3));
+                    LocalDate.now().minusDays(10));
             Task sinFecha = tareaConFecha(4L, "Sin fecha", TaskStatus.TODO, null);
-            when(repository.findAll()).thenReturn(List.of(masReciente, sinFecha, terminada, masAntigua));
+            Task vencidaHace5Dias = tareaConFecha(5L, "Vencida hace 5 días", TaskStatus.IN_PROGRESS,
+                    LocalDate.now().minusDays(5));
+            when(repository.findAll()).thenReturn(
+                    List.of(vencidaHace1Dia, futura, terminada, sinFecha, vencidaHace5Dias));
 
             List<Task> resultado = service.vencidas();
 
-            assertEquals(List.of(1L, 2L),
+            assertEquals(List.of(5L, 1L),
                     resultado.stream().map(Task::getId).toList());
         }
     }
