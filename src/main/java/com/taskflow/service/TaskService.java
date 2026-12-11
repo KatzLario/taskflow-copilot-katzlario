@@ -131,6 +131,16 @@ public class TaskService {
         return repository.findById(id);
     }
 
+    /** Busca tareas por fragmento de título, ignorando mayúsculas y ordenando alfabéticamente. */
+    public List<Task> buscarPorTitulo(String q) throws TaskValidationException {
+        if (q == null || q.strip().isEmpty()) {
+            throw new TaskValidationException("El parámetro 'q' es obligatorio.");
+        }
+        return repository.findByTitleContainingIgnoreCase(q.strip()).stream()
+                .sorted(TaskOrders.POR_TITULO)
+                .toList();
+    }
+
     /** Filtro por prioridad (?priority=): MISMO patrón que porEstado. */
     public List<Task> porPrioridad(Priority priority) {
         return repository.findAll().stream()
