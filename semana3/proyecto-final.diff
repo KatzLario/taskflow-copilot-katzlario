@@ -42,10 +42,10 @@ index bdd03a5..0e22a51 100644
          return repository.findAll().stream()
 diff --git a/src/test/java/com/taskflow/slice/BusquedaTareasControllerTest.java b/src/test/java/com/taskflow/slice/BusquedaTareasControllerTest.java
 new file mode 100644
-index 0000000..364a0ad
+index 0000000..65aa48a
 --- /dev/null
 +++ b/src/test/java/com/taskflow/slice/BusquedaTareasControllerTest.java
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,87 @@
 +package com.taskflow.slice;
 +
 +import com.taskflow.controller.TaskController;
@@ -106,6 +106,25 @@ index 0000000..364a0ad
 +                .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
 +
 +        mockMvc.perform(get("/tasks/search"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.message").value("El parámetro 'q' es obligatorio."));
++    }
++
++    @Test
++    void buscarTareas_sinCoincidencias_devuelveListaVacia() throws Exception {
++        when(taskService.buscarPorTitulo("zzz")).thenReturn(List.of());
++
++        mockMvc.perform(get("/tasks/search").param("q", "zzz"))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$").isEmpty());
++    }
++
++    @Test
++    void buscarTareas_conSoloEspacios_devuelve400ConMensajeUniforme() throws Exception {
++        when(taskService.buscarPorTitulo("  "))
++                .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
++
++        mockMvc.perform(get("/tasks/search").param("q", "  "))
 +                .andExpect(status().isBadRequest())
 +                .andExpect(jsonPath("$.message").value("El parámetro 'q' es obligatorio."));
 +    }

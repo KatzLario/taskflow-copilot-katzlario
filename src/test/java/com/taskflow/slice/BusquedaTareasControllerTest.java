@@ -62,6 +62,25 @@ class BusquedaTareasControllerTest {
                 .andExpect(jsonPath("$.message").value("El parámetro 'q' es obligatorio."));
     }
 
+    @Test
+    void buscarTareas_sinCoincidencias_devuelveListaVacia() throws Exception {
+        when(taskService.buscarPorTitulo("zzz")).thenReturn(List.of());
+
+        mockMvc.perform(get("/tasks/search").param("q", "zzz"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void buscarTareas_conSoloEspacios_devuelve400ConMensajeUniforme() throws Exception {
+        when(taskService.buscarPorTitulo("  "))
+                .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
+
+        mockMvc.perform(get("/tasks/search").param("q", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El parámetro 'q' es obligatorio."));
+    }
+
     private Task tarea(Long id, String titulo) throws TaskValidationException {
         return new Task(id, titulo, "Descripción", TaskStatus.TODO, Priority.MED, 1L, null, null);
     }
