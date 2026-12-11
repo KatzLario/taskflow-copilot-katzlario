@@ -111,6 +111,13 @@ public class TaskService {
                 .sorted(TaskOrders.POR_FECHA)
                 .toList();
     }
+    
+    public List<Task> sinResponsable() {
+        return repository.findAll().stream()
+            .filter(ReportService.SIN_ASIGNAR)
+            .sorted(TaskOrders.POR_FECHA)
+            .toList();
+    }
 
     /** Filtra las tareas por estado (?status=). '==' entre enums es seguro. */
     public List<Task> porEstado(TaskStatus status) {
