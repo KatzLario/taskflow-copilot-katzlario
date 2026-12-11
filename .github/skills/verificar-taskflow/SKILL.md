@@ -1,3 +1,4 @@
+---
 name: verificar-taskflow
 description: Verifica TaskFlow API de punta a punta con la app arrancada de verdad - empaqueta, arranca con el perfil h2 en segundo plano, hace login y comprueba GET /tasks/overdue, GET /tasks/unassigned y GET /projects/{id}/summary contra los datos de la semilla, y apaga la app al final. Úsala cuando pidan verificar, probar contra la app corriendo, hacer un smoke test o comprobar que los endpoints responden lo esperado antes de un PR.
 ---
