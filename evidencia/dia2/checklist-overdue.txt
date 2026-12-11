@@ -1,0 +1,65 @@
+ specs/overdue.md                                   | 42 ++++++++++++++++++++++
+ .../com/taskflow/controller/TaskController.java    | 10 ++++++
+ .../java/com/taskflow/service/TaskService.java     |  8 +++++
+ .../com/taskflow/slice/TaskControllerTest.java     | 25 +++++++++++++
+ .../java/com/taskflow/unit/TaskServiceTest.java    | 32 +++++++++++++++++
+ 5 files changed, 117 insertions(+)
+25	0	src/test/java/com/taskflow/slice/TaskControllerTest.java
+32	0	src/test/java/com/taskflow/unit/TaskServiceTest.java
+
++    /** GET /tasks/overdue ÔÇö todas las tareas vencidas, ordenadas por fecha ascendente. */
++    /** Lista todas las tareas vencidas, de la m├ís antigua a la m├ís reciente. */
+
+MUTANTE: quitado .sorted(TaskOrders.POR_FECHA) de vencidas()
+
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+RESTAURADO: TaskService.java quedó exactamente como estaba.
+
+
++                .andExpect(jsonPath("$[1].id").value(9));
+
+
++                .filter(Task::estaVencida)
++                .sorted(TaskOrders.POR_FECHA)
+
+
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+11	0	src/test/java/com/taskflow/slice/TaskControllerTest.java
+35	0	src/test/java/com/taskflow/unit/TaskServiceTest.java
+
++    /** GET /tasks/overdue ÔÇö todas las tareas vencidas, ordenadas por fecha ascendente. */
++    /** Lista todas las tareas vencidas, de la m├ís antigua a la m├ís reciente. */
+
+MUTANTE: quitado .sorted(TaskOrders.POR_FECHA) de vencidas()
+
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+RESTAURADO: TaskService.java quedó exactamente como estaba.
+
+
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+11	0	src/test/java/com/taskflow/slice/TaskControllerTest.java
+35	0	src/test/java/com/taskflow/unit/TaskServiceTest.java
+
++    /** GET /tasks/overdue ÔÇö todas las tareas vencidas, ordenadas por fecha ascendente. */
++    /** Lista todas las tareas vencidas, de la m├ís antigua a la m├ís reciente. */
+
+MUTANTE: quitado .sorted(TaskOrders.POR_FECHA) de vencidas()
+
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+RESTAURADO: TaskService.java quedó exactamente como estaba.
+
+
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
