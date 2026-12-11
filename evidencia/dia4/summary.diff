@@ -1,0 +1,104 @@
+diff --git a/src/main/java/com/taskflow/controller/ProjectController.java b/src/main/java/com/taskflow/controller/ProjectController.java
+index bef609e..10cfc2d 100644
+--- a/src/main/java/com/taskflow/controller/ProjectController.java
++++ b/src/main/java/com/taskflow/controller/ProjectController.java
+@@ -2,6 +2,7 @@ package com.taskflow.controller;
+ 
+ import com.taskflow.dto.ProjectRequest;
+ import com.taskflow.dto.ProjectResponse;
++import com.taskflow.dto.ProjectSummaryResponse;
+ import com.taskflow.dto.TaskResponse;
+ import com.taskflow.exception.ProjectNotFoundException;
+ import com.taskflow.mapper.ProjectMapper;
+@@ -86,6 +87,16 @@ public class ProjectController {
+         return tareas.stream().map(TaskMapper::aResponse).toList();
+     }
+ 
++    /** GET /projects/{id}/summary — resumen de tareas; 404 uniforme si el proyecto no existe. */
++    @Operation(summary = "Resume las tareas de un proyecto",
++            description = "Devuelve el total, el conteo por estado y las tareas vencidas. 404 si el proyecto no existe.")
++    @GetMapping("/projects/{id}/summary")
++    public ProjectSummaryResponse getSummary(@PathVariable("id") Long id) {
++        Project proyecto = projectService.buscarPorId(id)
++                .orElseThrow(() -> new ProjectNotFoundException(id));
++        return projectService.resumen(proyecto);
++    }
++
+     /**
+      * POST /projects — 201 + Location a /projects/{id}. @Valid dispara Bean Validation (400 si falla).
+      * El owner sale del JWT — el Authentication (inyectado por Spring Security) trae el username
+diff --git a/src/main/java/com/taskflow/mapper/ProjectMapper.java b/src/main/java/com/taskflow/mapper/ProjectMapper.java
+index 38f44a0..fb8f227 100644
+--- a/src/main/java/com/taskflow/mapper/ProjectMapper.java
++++ b/src/main/java/com/taskflow/mapper/ProjectMapper.java
+@@ -1,7 +1,11 @@
+ package com.taskflow.mapper;
+ 
+ import com.taskflow.dto.ProjectResponse;
++import com.taskflow.dto.ProjectSummaryResponse;
+ import com.taskflow.model.Project;
++import com.taskflow.model.TaskStatus;
++
++import java.util.Map;
+ 
+ /**
+  * ProjectMapper — puente DTO &lt;-&gt; dominio del lado Project. Estático, a mano, sin MapStruct.
+@@ -21,4 +25,10 @@ public final class ProjectMapper {
+         return new ProjectResponse(p.getId(), p.getName(), p.getDescription(),
+                 p.getOwnerId(), p.getCreatedAt());
+     }
++
++    /** Conteos calculados -> DTO de salida del resumen del proyecto. */
++    public static ProjectSummaryResponse aResumen(Long projectId, String projectName, long totalTasks,
++                                                   Map<TaskStatus, Long> byStatus, long overdue) {
++        return new ProjectSummaryResponse(projectId, projectName, totalTasks, byStatus, overdue);
++    }
+ }
+diff --git a/src/main/java/com/taskflow/service/ProjectService.java b/src/main/java/com/taskflow/service/ProjectService.java
+index b3e9d0f..973523b 100644
+--- a/src/main/java/com/taskflow/service/ProjectService.java
++++ b/src/main/java/com/taskflow/service/ProjectService.java
+@@ -1,9 +1,12 @@
+ package com.taskflow.service;
+ 
+ import com.taskflow.dto.ProjectRequest;
++import com.taskflow.dto.ProjectSummaryResponse;
+ import com.taskflow.exception.ProjectNotFoundException;
+ import com.taskflow.model.Project;
+ import com.taskflow.model.Task;
++import com.taskflow.model.TaskStatus;
++import com.taskflow.mapper.ProjectMapper;
+ import com.taskflow.model.User;
+ import com.taskflow.repository.ProjectRepository;
+ import com.taskflow.repository.TaskRepository;
+@@ -12,7 +15,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
+ import org.springframework.stereotype.Service;
+ 
+ import java.time.LocalDate;
++import java.util.EnumMap;
+ import java.util.List;
++import java.util.Map;
+ import java.util.Optional;
+ 
+ /**
+@@ -60,6 +65,20 @@ public class ProjectService {
+         return taskRepository.findByProjectId(projectId);
+     }
+ 
++    /** Resume las tareas del proyecto por estado y cuenta las que están vencidas. */
++    public ProjectSummaryResponse resumen(Project proyecto) {
++        List<Task> tareas = taskRepository.findByProjectId(proyecto.getId());
++        Map<TaskStatus, Long> byStatus = new EnumMap<>(TaskStatus.class);
++        for (TaskStatus status : TaskStatus.values()) {
++            byStatus.put(status, 0L);
++        }
++        tareas.forEach(tarea -> byStatus.merge(tarea.getStatus(), 1L, Long::sum));
++        long overdue = tareas.stream().filter(Task::estaVencida).count();
++
++        return ProjectMapper.aResumen(proyecto.getId(), proyecto.getName(),
++                tareas.size(), byStatus, overdue);
++    }
++
+     /**
+      * Crea un proyecto (POST): el request trae name y description; el ownerId NO es una constante
+      * — se resuelve del USERNAME AUTENTICADO (el que puso el JWT en el
